@@ -64,14 +64,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "Pear Desktop",
-    match = {
-        class = "com.github.th-ch.youtube-music"
-    },
-    workspace = "special"
-})
-
-hl.window_rule({
     name = "Spotify",
     match = {
         class = "Spotify"
@@ -107,24 +99,6 @@ hl.window_rule({
     no_blur = true,
     no_dim = true,
     no_shadow = true
-})
-
-hl.window_rule({
-    name = "Autodesk Fusion",
-    match = {
-        class = "fusion360.exe"
-    },
-    float = true,
-    border_size = 0,
-    rounding = 0,
-    rounding_power = 1,
-    opacity = "1.0 override 1.0 override 1.0 override",
-    decorate = false,
-    no_anim = true,
-    no_blur = true,
-    no_dim = true,
-    no_shadow = true,
-    render_unfocused = true
 })
 
 hl.window_rule({
