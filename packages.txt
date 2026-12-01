@@ -1,4 +1,5 @@
-# Name: Required Core Packages
+# Required Core Packages
+
 uwsm
 quickshell
 kitty
@@ -34,31 +35,31 @@ fcitx5-hazkey-bin
 hazkey-zenzai-model
 gnome-keyring
 greetd
-
 greetd-tuigreet
 gpu-screen-recorder-ui
 
-# Name: Hyprland Ecosystem
+## Hyprland Ecosystem
 hyprland
 hypridle
 hyprlock
 hyprpicker
 hyprpm
 
-# Name: Audio & Effects
+## Audio & Effects
 pipewire
 pipewire-alsa
 pipewire-pulse
 wireplumber
 realtime-privileges
 easyeffects
+# bash -c "$(curl -fsSL https://raw.githubusercontent.com/JackHack96/EasyEffects-Presets/master/install.sh)"
 calf
 mda.lv2
 lsp-plugins-lv2
 x42-plugins-lv2
 zam-plugins-lv2
 
-# Name: Fonts
+## Fonts
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
@@ -66,14 +67,14 @@ otf-monaspace
 otf-font-awesome
 nerd-fonts
 
-# Name: Bluetooth
+## Bluetooth
 bluez
 bluez-obex
 bluez-utils
 bluez-libs
 bluez-hid2hci
 
-# Name: File Tools
+## File Tools
 exfatprogs
 unrar
 unzip
@@ -81,16 +82,36 @@ zip
 7zip
 zstd
 
-# Name: Themes
+## Themes
 kvantum
 gnome-themes-extra
 bibata-cursor-theme-bin
 
-# Name: Extras
+
+# Extras
+
+## System Settings
 pavucontrol
 blueman
 nm-connection-editor
 gnome-disk-utility
+
+## Steam
+steam
+proton-cachyos-slr
+gamescope
+
+## Minecraft
+minecraft-launcher
+prismlauncher
+bedrock-on-linux-bin
+
+## Spotify
+spotify-launcher
+spicetify-cli
+# curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh | sh
+
+## Uncategorized
 loupe
 video-trimmer
 celluloid
@@ -100,19 +121,10 @@ chatgpt-desktop-bin
 opencode
 opencode-desktop-bin
 code
-inkscape
 unityhub
 blender
-spotify-launcher
-spicetify-cli
 discord
 vencord-hook
-steam
-proton-cachyos-slr
-gamescope
-prismlauncher
-minecraft-launcher
-bedrock-on-linux-bin
 jellyfin-server
 jellyfin-web
 nano
@@ -123,12 +135,3 @@ nodejs
 npm
 go
 
-
-
-
-
-
-
-
-udisks2
-python-evdev
