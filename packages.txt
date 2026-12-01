@@ -66,7 +66,7 @@ otf-monaspace
 otf-font-awesome
 nerd-fonts
 
-# Bluetooth
+# Name: Bluetooth
 bluez
 bluez-obex
 bluez-utils
@@ -81,7 +81,7 @@ zip
 7zip
 zstd
 
-# Themes
+# Name: Themes
 kvantum
 gnome-themes-extra
 bibata-cursor-theme-bin
