@@ -1,38 +1,42 @@
 # Name: Required Core Packages
-dialog
-fastfetch
-kitty
-wl-clipboard
-cliphist
-quickshell
-playerctl
-keyd
-libnotify
-easyeffects
-awww
-kvantum
-fcitx5-im
-udisks2
-inotify-tools
-sunshine
-gnome-themes-extra
-jq
-python-evdev
-qt6ct
-qt6-wayland
 uwsm
+quickshell
+kitty
+fastfetch
+python-terminaltexteffects
 nemo
 cinnamon-translations
 nemo-fileroller
+btop
+sunshine
+llama-cpp
+ggml-cuda
+ggml-hip
+ggml-vulkan
+wl-clipboard
+cliphist
+ufw
+ufw-extras
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-hyprland
+xdg-terminal-exec
+qt6ct
+qt6-wayland
+jq
+playerctl
+libnotify
+inotify-tools
+keyd
+awww
+fcitx5-im
+fcitx5-hazkey-bin
+hazkey-zenzai-model
 gnome-keyring
-libsecret
+greetd
 
-# Name: Audio & Effects
-calf
-mda.lv2
-lsp-plugins-lv2
-x42-plugins-lv2
-zam-plugins-lv2
+greetd-tuigreet
+gpu-screen-recorder-ui
 
 # Name: Hyprland Ecosystem
 hyprland
@@ -41,31 +45,18 @@ hyprlock
 hyprpicker
 hyprpm
 
-# Name: System Services
-blueman
-bluez
-bluez-obex
-bluez-utils
-bluez-libs
-bluez-hid2hci
-pavucontrol
+# Name: Audio & Effects
 pipewire
 pipewire-alsa
 pipewire-pulse
 wireplumber
 realtime-privileges
-ufw
-ufw-extras
-xdg-desktop-portal
-xdg-desktop-portal-gtk
-xdg-desktop-portal-hyprland
-greetd
-greetd-tuigreet
-snap-pac
-snapper
-reflector
-nm-connection-editor 
-network-manager-applet
+easyeffects
+calf
+mda.lv2
+lsp-plugins-lv2
+x42-plugins-lv2
+zam-plugins-lv2
 
 # Name: Fonts
 noto-fonts
@@ -75,65 +66,69 @@ otf-monaspace
 otf-font-awesome
 nerd-fonts
 
+# Bluetooth
+bluez
+bluez-obex
+bluez-utils
+bluez-libs
+bluez-hid2hci
+
 # Name: File Tools
 exfatprogs
 unrar
 unzip
 zip
 7zip
+zstd
 
-# Name: GPU & Video
-libva-nvidia-driver
-gpu-screen-recorder-ui
+# Themes
+kvantum
+gnome-themes-extra
+bibata-cursor-theme-bin
 
-# Name: Development Tools
-git-credential-oauth
-jdk-openjdk
-nano
-nano-syntax-highlighting
-uv
-npm
-opencode
-go
-btop
-btrfs-assistant
-python-terminaltexteffects
-
-# Name: Desktop Applications
-code
-discord
-docker
-docker-compose
-zen-browser-bin
+# Name: Extras
+pavucontrol
+blueman
+nm-connection-editor
+gnome-disk-utility
 loupe
 video-trimmer
 celluloid
-gnome-disk-utility
-inkscape
+zen-browser-bin
 claude-desktop
 chatgpt-desktop-bin
+opencode
+opencode-desktop-bin
+code
+inkscape
+unityhub
+blender
 spotify-launcher
-yt-dlp
-rclone
-
-# Name: Gaming
-gamescope
-jellyfin-server
-jellyfin-web
-prismlauncher
+spicetify-cli
+discord
+vencord-hook
 steam
 proton-cachyos-slr
+gamescope
+prismlauncher
 minecraft-launcher
 bedrock-on-linux-bin
-unityhub
+jellyfin-server
+jellyfin-web
+nano
+yt-dlp
+docker
+git-credential-oauth
+nodejs
+npm
+go
 
-# Name: AI & Utilities
-llama-cpp
-ggml-cuda
-spicetify-cli
-bt-dualboot
-bibata-cursor-theme-bin
-vencord-hook
-fcitx5-hazkey-bin
-hazkey-zenzai-model
-opencode-desktop-bin
+
+
+
+
+
+
+
+udisks2
+python-evdev
