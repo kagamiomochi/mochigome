@@ -7,10 +7,6 @@ fastfetch
 python-terminaltexteffects
 btop
 sunshine
-llama-cpp
-ggml-cuda
-ggml-hip
-ggml-vulkan
 wl-clipboard
 cliphist
 xdg-desktop-portal
@@ -43,7 +39,7 @@ pipewire-pulse
 wireplumber
 realtime-privileges
 easyeffects
-# [easyeffects-presets], bash -c "$(curl -fsSL https://raw.githubusercontent.com/JackHack96/EasyEffects-Presets/master/install.sh)" < <(yes 1)
+[easyeffects-presets], bash -c "$(curl -fsSL https://raw.githubusercontent.com/JackHack96/EasyEffects-Presets/master/install.sh)" < <(yes 1)
 calf
 mda.lv2
 lsp-plugins-lv2
@@ -93,6 +89,12 @@ fcitx5-im
 fcitx5-hazkey-bin
 hazkey-zenzai-model
 
+# LLM Inference Engine
+llama-cpp
+ggml-cuda
+ggml-hip
+ggml-vulkan
+
 
 # Extras
 ## System Settings
@@ -123,7 +125,7 @@ bedrock-on-linux-bin
 ## Spotify
 spotify-launcher
 spicetify-cli
-# [spicetify-marketplace], bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
+[spicetify-marketplace], bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
 
 ## Uncategorized
 zen-browser-bin

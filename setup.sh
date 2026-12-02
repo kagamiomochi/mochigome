@@ -11,6 +11,15 @@ LOG_FILE="/tmp/mochigome-setup_$(date +%s).log"
 : > "$LOG_FILE"
 
 cleanup() {
+    if [ "${SELECTOR_ACTIVE:-false}" = true ]; then
+        if [ -n "${SELECTOR_OLD_STTY:-}" ]; then
+            stty "$SELECTOR_OLD_STTY" 2>/dev/null || stty sane 2>/dev/null || true
+        else
+            stty sane 2>/dev/null || true
+        fi
+        tput cnorm 2>/dev/null || true
+        tput rmcup 2>/dev/null || true
+    fi
     kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
     [ -n "$BUILD_DIR" ] && rm -rf "$BUILD_DIR"
     reset_screen 2>/dev/null || true
@@ -23,6 +32,383 @@ if [ ! -f "$PACKAGES_FILE" ]; then
     echo "Error: $PACKAGES_FILE not found."
     exit 1
 fi
+
+# ============================================================
+# Package Selection
+# ============================================================
+
+# Parsed entries.  PK_KIND is one of:
+#   cat : a category heading ("#", "##", ...)
+#   pkg : a normal package installed with paru
+#   cmd : "[display name], command" run with bash after the packages before it
+declare -a PK_KIND=()
+declare -a PK_DEPTH=()
+declare -a PK_NAME=()
+declare -a PK_CMD=()
+declare -a PK_SEL=()
+
+SEL_CURSOR=0
+SEL_OFFSET=0
+
+SELECTOR_ACTIVE=false
+SELECTOR_OLD_STTY=""
+
+parse_packages() {
+    local file="$1"
+    local line name cmd depth
+    local current_depth=0
+
+    PK_KIND=()
+    PK_DEPTH=()
+    PK_NAME=()
+    PK_CMD=()
+    PK_SEL=()
+
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+
+        # Trim leading and trailing whitespace.
+        line="${line#"${line%%[![:space:]]*}"}"
+        line="${line%"${line##*[![:space:]]}"}"
+        [ -z "$line" ] && continue
+
+        if [[ "$line" =~ ^(#+)[[:space:]]*(.*)$ ]]; then
+            depth=${#BASH_REMATCH[1]}
+            name="${BASH_REMATCH[2]}"
+            name="${name%"${name##*[![:space:]]}"}"
+            name="${name#"${name%%[![:space:]]*}"}"
+            [ -z "$name" ] && continue
+
+            PK_KIND+=("cat")
+            PK_DEPTH+=("$depth")
+            PK_NAME+=("$name")
+            PK_CMD+=("")
+            PK_SEL+=(0)
+            current_depth=$depth
+        elif [[ "$line" =~ ^\[([^]]+)\][[:space:]]*,[[:space:]]*(.*)$ ]]; then
+            name="${BASH_REMATCH[1]}"
+            cmd="${BASH_REMATCH[2]}"
+            name="${name#"${name%%[![:space:]]*}"}"
+            name="${name%"${name##*[![:space:]]}"}"
+
+            PK_KIND+=("cmd")
+            PK_DEPTH+=($((current_depth + 1)))
+            PK_NAME+=("$name")
+            PK_CMD+=("$cmd")
+            PK_SEL+=(1)
+        else
+            PK_KIND+=("pkg")
+            PK_DEPTH+=($((current_depth + 1)))
+            PK_NAME+=("$line")
+            PK_CMD+=("")
+            PK_SEL+=(1)
+        fi
+    done < "$file"
+}
+
+# Return 0 (none selected), 1 (all selected) or 2 (partial) for a category.
+category_state() {
+    local idx="$1"
+    local j total=0 selected=0
+
+    for ((j = idx + 1; j < ${#PK_KIND[@]}; j++)); do
+        if [ "${PK_KIND[$j]}" = "cat" ] && [ "${PK_DEPTH[$j]}" -le "${PK_DEPTH[$idx]}" ]; then
+            break
+        fi
+        if [ "${PK_KIND[$j]}" != "cat" ]; then
+            total=$((total + 1))
+            if [ "${PK_SEL[$j]}" = 1 ]; then
+                selected=$((selected + 1))
+            fi
+        fi
+    done
+
+    if [ "$total" -eq 0 ] || [ "$selected" -eq 0 ]; then
+        echo 0
+    elif [ "$selected" -eq "$total" ]; then
+        echo 1
+    else
+        echo 2
+    fi
+}
+
+toggle_current_entry() {
+    local idx="$SEL_CURSOR"
+    local j target state
+
+    if [ "${PK_KIND[$idx]}" = "cat" ]; then
+        state=$(category_state "$idx")
+        if [ "$state" = 1 ]; then
+            target=0
+        else
+            target=1
+        fi
+        for ((j = idx + 1; j < ${#PK_KIND[@]}; j++)); do
+            if [ "${PK_KIND[$j]}" = "cat" ] && [ "${PK_DEPTH[$j]}" -le "${PK_DEPTH[$idx]}" ]; then
+                break
+            fi
+            if [ "${PK_KIND[$j]}" != "cat" ]; then
+                PK_SEL[$j]=$target
+            fi
+        done
+    else
+        if [ "${PK_SEL[$idx]}" = 1 ]; then
+            PK_SEL[$idx]=0
+        else
+            PK_SEL[$idx]=1
+        fi
+    fi
+}
+
+set_all_selected() {
+    local value="$1"
+    local i
+
+    for i in "${!PK_KIND[@]}"; do
+        if [ "${PK_KIND[$i]}" != "cat" ]; then
+            PK_SEL[$i]=$value
+        fi
+    done
+}
+
+count_selectable() {
+    local i count=0
+
+    for i in "${!PK_KIND[@]}"; do
+        if [ "${PK_KIND[$i]}" != "cat" ]; then
+            count=$((count + 1))
+        fi
+    done
+    echo "$count"
+}
+
+count_selected() {
+    local i count=0
+
+    for i in "${!PK_KIND[@]}"; do
+        if [ "${PK_KIND[$i]}" != "cat" ] && [ "${PK_SEL[$i]}" = 1 ]; then
+            count=$((count + 1))
+        fi
+    done
+    echo "$count"
+}
+
+format_entry() {
+    local idx="$1"
+    local indent=$(( (PK_DEPTH[idx] - 1) * 2 ))
+    local prefix="" mark=""
+
+    printf -v prefix '%*s' "$indent" ""
+
+    if [ "${PK_KIND[$idx]}" = "cat" ]; then
+        case "$(category_state "$idx")" in
+            1) mark="[x]" ;;
+            2) mark="[-]" ;;
+            *) mark="[ ]" ;;
+        esac
+    else
+        if [ "${PK_SEL[$idx]}" = 1 ]; then
+            mark="[x]"
+        else
+            mark="[ ]"
+        fi
+    fi
+
+    printf '%s%s %s' "$prefix" "$mark" "${PK_NAME[$idx]}"
+}
+
+draw_selector() {
+    local rows cols list_top=3 list_height row idx line max_width
+    local total selected title help footer
+
+    rows=$(tput lines 2>/dev/null || echo 24)
+    cols=$(tput cols 2>/dev/null || echo 80)
+    [ "$rows" -lt 6 ] && rows=6
+    [ "$cols" -lt 20 ] && cols=20
+    max_width=$((cols - 1))
+    list_height=$((rows - list_top - 2))
+    [ "$list_height" -lt 1 ] && list_height=1
+
+    # Keep the cursor inside the visible window.
+    if [ "$SEL_CURSOR" -lt "$SEL_OFFSET" ]; then
+        SEL_OFFSET=$SEL_CURSOR
+    fi
+    if [ "$SEL_CURSOR" -ge $((SEL_OFFSET + list_height)) ]; then
+        SEL_OFFSET=$((SEL_CURSOR - list_height + 1))
+    fi
+    local max_offset=$(( ${#PK_KIND[@]} - list_height ))
+    [ "$max_offset" -lt 0 ] && max_offset=0
+    [ "$SEL_OFFSET" -gt "$max_offset" ] && SEL_OFFSET=$max_offset
+
+    total=$(count_selectable)
+    selected=$(count_selected)
+
+    title="  Select packages to install"
+    help="  ↑/↓: move  Space: toggle  a: all  n: none  Enter: install  q: quit"
+    footer=$(printf '  Selected: %d / %d' "$selected" "$total")
+    [ "${#title}" -gt "$max_width" ] && title="${title:0:max_width}"
+    [ "${#help}" -gt "$max_width" ] && help="${help:0:max_width}"
+    [ "${#footer}" -gt "$max_width" ] && footer="${footer:0:max_width}"
+
+    printf '\033[H'
+    printf '%s\033[K\n' "$title"
+    printf '%s\033[K\n' "$help"
+    printf '\033[K\n'
+
+    for ((row = 0; row < list_height; row++)); do
+        idx=$((SEL_OFFSET + row))
+        if [ "$idx" -lt "${#PK_KIND[@]}" ]; then
+            line=$(format_entry "$idx")
+            if [ "${#line}" -gt "$max_width" ]; then
+                line="${line:0:max_width}"
+            fi
+            if [ "$idx" -eq "$SEL_CURSOR" ]; then
+                printf '\033[7m%-*s\033[0m\033[K\n' "$max_width" "$line"
+            elif [ "${PK_KIND[$idx]}" = "cat" ]; then
+                printf '\033[1m%-*s\033[0m\033[K\n' "$max_width" "$line"
+            else
+                printf '%-*s\033[K\n' "$max_width" "$line"
+            fi
+        else
+            printf '\033[K\n'
+        fi
+    done
+
+    printf '\033[K\n'
+    printf '%s\033[K' "$footer"
+}
+
+read_selector_key() {
+    local k k2 k3
+
+    KEY=""
+    IFS= read -rsn1 k || { KEY=EOF; return; }
+
+    if [ -z "$k" ]; then
+        KEY=ENTER
+        return
+    fi
+
+    if [ "$k" = $'\x1b' ]; then
+        if ! IFS= read -rsn1 -t 0.05 k2; then
+            KEY=ESC
+            return
+        fi
+        if [ "$k2" = "[" ]; then
+            if ! IFS= read -rsn1 -t 0.05 k3; then
+                KEY=ESC
+                return
+            fi
+            case "$k3" in
+                A) KEY=UP ;;
+                B) KEY=DOWN ;;
+                C) KEY=RIGHT ;;
+                D) KEY=LEFT ;;
+                H) KEY=HOME ;;
+                F) KEY=END ;;
+                1) IFS= read -rsn1 -t 0.05 _ || true; KEY=HOME ;;
+                4) IFS= read -rsn1 -t 0.05 _ || true; KEY=END ;;
+                5) IFS= read -rsn1 -t 0.05 _ || true; KEY=PGUP ;;
+                6) IFS= read -rsn1 -t 0.05 _ || true; KEY=PGDN ;;
+                *) KEY=UNKNOWN ;;
+            esac
+        else
+            KEY=ESC
+        fi
+    else
+        case "$k" in
+            " ") KEY=SPACE ;;
+            a|A) KEY=ALL ;;
+            n|N) KEY=NONE ;;
+            q|Q) KEY=QUIT ;;
+            j|J) KEY=DOWN ;;
+            k|K) KEY=UP ;;
+            g) KEY=HOME ;;
+            G) KEY=END ;;
+            *) KEY=UNKNOWN ;;
+        esac
+    fi
+}
+
+selector_restore() {
+    [ "${SELECTOR_ACTIVE:-false}" = true ] || return 0
+    if [ -n "${SELECTOR_OLD_STTY:-}" ]; then
+        stty "$SELECTOR_OLD_STTY" 2>/dev/null || stty sane 2>/dev/null || true
+    else
+        stty sane 2>/dev/null || true
+    fi
+    tput cnorm 2>/dev/null || true
+    tput rmcup 2>/dev/null || true
+    SELECTOR_ACTIVE=false
+}
+
+select_packages() {
+    if [ "${#PK_KIND[@]}" -eq 0 ]; then
+        return 0
+    fi
+
+    SELECTOR_OLD_STTY=$(stty -g 2>/dev/null || true)
+    SELECTOR_ACTIVE=true
+    tput smcup 2>/dev/null || true
+    tput clear 2>/dev/null || true
+    tput civis 2>/dev/null || true
+    stty -echo -icanon min 1 time 0 2>/dev/null || true
+    trap 'selector_restore; exit 130' INT TERM
+
+    local running=true
+    while $running; do
+        draw_selector
+        read_selector_key
+
+        case "$KEY" in
+            UP)
+                if [ "$SEL_CURSOR" -gt 0 ]; then
+                    SEL_CURSOR=$((SEL_CURSOR - 1))
+                fi
+                ;;
+            DOWN)
+                if [ "$SEL_CURSOR" -lt $((${#PK_KIND[@]} - 1)) ]; then
+                    SEL_CURSOR=$((SEL_CURSOR + 1))
+                fi
+                ;;
+            PGUP)
+                SEL_CURSOR=$((SEL_CURSOR - 10))
+                [ "$SEL_CURSOR" -lt 0 ] && SEL_CURSOR=0
+                ;;
+            PGDN)
+                SEL_CURSOR=$((SEL_CURSOR + 10))
+                [ "$SEL_CURSOR" -ge "${#PK_KIND[@]}" ] && SEL_CURSOR=$((${#PK_KIND[@]} - 1))
+                ;;
+            HOME)
+                SEL_CURSOR=0
+                ;;
+            END)
+                SEL_CURSOR=$((${#PK_KIND[@]} - 1))
+                ;;
+            SPACE)
+                toggle_current_entry
+                ;;
+            ALL)
+                set_all_selected 1
+                ;;
+            NONE)
+                set_all_selected 0
+                ;;
+            ENTER)
+                running=false
+                ;;
+            QUIT|ESC|EOF)
+                trap - INT TERM
+                selector_restore
+                echo "Package selection cancelled."
+                exit 0
+                ;;
+        esac
+    done
+
+    trap - INT TERM
+    selector_restore
+}
 
 # ============================================================
 # Progress Indicator
@@ -172,7 +558,32 @@ step_install_paru() {
 }
 
 step_install_packages() {
-    grep -Ev '^\s*($|#)' "$PACKAGES_FILE" | xargs -r paru -S --needed --noconfirm
+    local -a pending=()
+    local i
+
+    for i in "${!PK_KIND[@]}"; do
+        [ "${PK_KIND[$i]}" = "cat" ] && continue
+        [ "${PK_SEL[$i]}" = 1 ] || continue
+
+        case "${PK_KIND[$i]}" in
+            pkg)
+                pending+=("${PK_NAME[$i]}")
+                ;;
+            cmd)
+                # Install the packages listed before this command first.
+                if [ "${#pending[@]}" -gt 0 ]; then
+                    paru -S --needed --noconfirm "${pending[@]}"
+                    pending=()
+                fi
+                echo "Running: ${PK_CMD[$i]}"
+                bash -c "${PK_CMD[$i]}"
+                ;;
+        esac
+    done
+
+    if [ "${#pending[@]}" -gt 0 ]; then
+        paru -S --needed --noconfirm "${pending[@]}"
+    fi
 }
 
 step_link_dotfiles() {
@@ -280,6 +691,9 @@ step_env_var() {
 # ============================================================
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+parse_packages "$PACKAGES_FILE"
+select_packages
 
 init_screen
 
