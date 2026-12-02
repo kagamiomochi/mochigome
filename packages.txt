@@ -1,13 +1,10 @@
-# Required Core Packages
-
+# Core
+## Required
 uwsm
 quickshell
 kitty
 fastfetch
 python-terminaltexteffects
-nemo
-cinnamon-translations
-nemo-fileroller
 btop
 sunshine
 llama-cpp
@@ -16,13 +13,10 @@ ggml-hip
 ggml-vulkan
 wl-clipboard
 cliphist
-ufw
-ufw-extras
 xdg-desktop-portal
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
 xdg-terminal-exec
-qt6ct
 qt6-wayland
 jq
 playerctl
@@ -30,9 +24,6 @@ libnotify
 inotify-tools
 keyd
 awww
-fcitx5-im
-fcitx5-hazkey-bin
-hazkey-zenzai-model
 gnome-keyring
 greetd
 greetd-tuigreet
@@ -52,7 +43,7 @@ pipewire-pulse
 wireplumber
 realtime-privileges
 easyeffects
-# bash -c "$(curl -fsSL https://raw.githubusercontent.com/JackHack96/EasyEffects-Presets/master/install.sh)"
+# [easyeffects-presets], bash -c "$(curl -fsSL https://raw.githubusercontent.com/JackHack96/EasyEffects-Presets/master/install.sh)" < <(yes 1)
 calf
 mda.lv2
 lsp-plugins-lv2
@@ -82,24 +73,47 @@ zip
 7zip
 zstd
 
+## File Manager
+nemo
+nemo-fileroller
+cinnamon-translations
+
 ## Themes
+qt6ct
 kvantum
 gnome-themes-extra
 bibata-cursor-theme-bin
 
+## Firewall
+ufw
+ufw-extras
+
+## IME
+fcitx5-im
+fcitx5-hazkey-bin
+hazkey-zenzai-model
+
 
 # Extras
-
 ## System Settings
 pavucontrol
 blueman
 nm-connection-editor
 gnome-disk-utility
 
+## Media Viewer
+loupe
+celluloid
+video-trimmer
+
 ## Steam
 steam
 proton-cachyos-slr
 gamescope
+
+## Discord
+discord
+vencord-installer
 
 ## Minecraft
 minecraft-launcher
@@ -109,12 +123,9 @@ bedrock-on-linux-bin
 ## Spotify
 spotify-launcher
 spicetify-cli
-# curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh | sh
+# [spicetify-marketplace], bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
 
 ## Uncategorized
-loupe
-video-trimmer
-celluloid
 zen-browser-bin
 claude-desktop
 chatgpt-desktop-bin
@@ -123,8 +134,7 @@ opencode-desktop-bin
 code
 unityhub
 blender
-discord
-vencord-hook
+solidcraft-bin
 jellyfin-server
 jellyfin-web
 nano
