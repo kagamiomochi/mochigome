@@ -2,6 +2,72 @@
 
 set -euo pipefail
 
+# ============================================================
+# Bootstrap (supports: curl -fsSL <raw url>/setup.sh | bash)
+# ============================================================
+
+MOCHIGOME_REPO_URL="${MOCHIGOME_REPO:-https://github.com/kagamiomochi/mochigome.git}"
+MOCHIGOME_CLONE_DIR="${MOCHIGOME_DIR:-$HOME/mochigome}"
+
+# Directory of this script. Stays empty when the script is piped (curl | bash).
+SCRIPT_DIR=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
+
+# Wrapped in a function so a truncated download cannot run half a block.
+bootstrap() {
+    echo "mochigome: not running from a repository checkout. Bootstrapping..."
+
+    if ! command -v pacman &>/dev/null; then
+        echo "Error: pacman not found. Only Arch Linux based systems are supported." >&2
+        exit 1
+    fi
+
+    # The package selector is interactive, so a terminal is required.
+    if ! { : </dev/tty; } 2>/dev/null; then
+        echo "Error: no terminal available. Run this from an interactive terminal." >&2
+        exit 1
+    fi
+
+    if ! command -v git &>/dev/null; then
+        echo "git not found. Installing git..."
+        sudo pacman -S --needed --noconfirm git \
+            || sudo pacman -Syu --needed --noconfirm git
+    fi
+
+    if [ -d "$MOCHIGOME_CLONE_DIR/.git" ]; then
+        echo "Updating existing clone: $MOCHIGOME_CLONE_DIR"
+        git -C "$MOCHIGOME_CLONE_DIR" pull --ff-only \
+            || echo "Warning: could not update the clone. Continuing with the current version."
+    elif [ -n "$(ls -A "$MOCHIGOME_CLONE_DIR" 2>/dev/null)" ]; then
+        echo "Error: $MOCHIGOME_CLONE_DIR exists and is not a git repository." >&2
+        echo "Remove it, or set MOCHIGOME_DIR to another path." >&2
+        exit 1
+    else
+        echo "Cloning $MOCHIGOME_REPO_URL -> $MOCHIGOME_CLONE_DIR"
+        git clone "$MOCHIGOME_REPO_URL" "$MOCHIGOME_CLONE_DIR"
+    fi
+
+    if [ ! -f "$MOCHIGOME_CLONE_DIR/setup.sh" ] || [ ! -f "$MOCHIGOME_CLONE_DIR/packages.txt" ]; then
+        echo "Error: $MOCHIGOME_CLONE_DIR does not look like a mochigome checkout." >&2
+        exit 1
+    fi
+
+    # Hand over to the cloned copy. stdin is the tty so the selector works.
+    exec bash "$MOCHIGOME_CLONE_DIR/setup.sh" "$@" </dev/tty
+}
+
+# Running as root would put everything under root's HOME.
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Error: do not run this as root. Run it as a normal user with sudo access." >&2
+    exit 1
+fi
+
+if [ -z "$SCRIPT_DIR" ] || [ ! -f "$SCRIPT_DIR/packages.txt" ]; then
+    bootstrap "$@"
+fi
+
 sudo -v
 (while true; do sudo -n true; sleep 60; kill -0 "$$" 2>/dev/null || exit; done) &
 SUDO_KEEPALIVE_PID=$!
@@ -26,7 +92,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-PACKAGES_FILE="packages.txt"
+PACKAGES_FILE="$SCRIPT_DIR/packages.txt"
 
 if [ ! -f "$PACKAGES_FILE" ]; then
     echo "Error: $PACKAGES_FILE not found."
@@ -690,7 +756,7 @@ step_env_var() {
 # Run
 # ============================================================
 
-DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+DOTFILES_DIR="$SCRIPT_DIR"
 
 parse_packages "$PACKAGES_FILE"
 select_packages
