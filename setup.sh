@@ -479,7 +479,7 @@ select_packages() {
 # ============================================================
 # Progress Indicator
 # ============================================================
-TOTAL_STEPS=12
+TOTAL_STEPS=11
 CURRENT_STEP=0
 BAR_WIDTH=20
 SPIN='_oO'
@@ -703,11 +703,6 @@ step_sudo_feedback() {
     echo "Defaults pwfeedback" | sudo tee /etc/sudoers.d/pwfeedback
 }
 
-step_git_skip_worktree() {
-    local DOTFILES_DIR="$1"
-    git update-index --skip-worktree "$DOTFILES_DIR/home/.config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml"
-}
-
 step_enable_services() {
     sudo systemctl enable bluetooth
     sudo systemctl enable keyd
@@ -769,7 +764,6 @@ run_step "Installing packages"                   step_install_packages
 run_step "Linking dotfiles"                      step_link_dotfiles "$DOTFILES_DIR"
 run_step "Linking the system configuration file" step_system_symlinks "$DOTFILES_DIR"
 run_step "Configuring sudo feedback display"     step_sudo_feedback
-run_step "Applying Git skip settings"            step_git_skip_worktree "$DOTFILES_DIR"
 run_step "Enabling various services"             step_enable_services
 run_step "Initial setup is in progress"          step_post_setup_nopasswd
 run_step "Setting up the firewall"               step_firewall_setup
