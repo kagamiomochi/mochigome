@@ -737,6 +737,8 @@ step_theme_and_groups() {
     sudo usermod -aG input "$USER"
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
     gsettings set org.gnome.desktop.interface gtk-theme "Adwaita-dark"
+    gsettings set org.cinnamon.desktop.default-applications.terminal exec kitty
+    gsettings set org.cinnamon.desktop.default-applications.terminal exec-arg ''
 }
 
 step_env_var() {
