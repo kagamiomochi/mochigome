@@ -8,7 +8,7 @@
         "baseURL": "http://127.0.0.1:8080/v1"
       },
       "models": {
-        "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS": {
+        "unsloth/Qwen4-35B-A3B-GGUF:IQ4_XS": {
           "name": "Qwen 4 35B A3B",
           "limit": {
             "context": 131072,
