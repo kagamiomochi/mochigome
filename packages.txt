@@ -1,29 +1,17 @@
 # Core
-## Required
+## Hardware
+linux-firmware
+sof-firmware
+power-profiles-daemon
+
+## Desktop Services
 uwsm
-quickshell
-kitty
-fastfetch
-python-terminaltexteffects
-btop
-sunshine
-wl-clipboard
-cliphist
 xdg-desktop-portal
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
 xdg-terminal-exec
 qt6-wayland
-jq
-playerctl
-libnotify
-inotify-tools
-keyd
-awww
-gnome-keyring
-greetd
-greetd-tuigreet
-gpu-screen-recorder-ui
+quickshell
 
 ## Hyprland Ecosystem
 hyprland
@@ -46,6 +34,17 @@ lsp-plugins-lv2
 x42-plugins-lv2
 zam-plugins-lv2
 
+## Bluetooth
+bluez
+bluez-obex
+bluez-utils
+bluez-libs
+bluez-hid2hci
+
+## Firewall
+ufw
+ufw-extras
+
 ## Fonts
 noto-fonts
 noto-fonts-cjk
@@ -53,13 +52,7 @@ noto-fonts-emoji
 otf-monaspace
 otf-font-awesome
 nerd-fonts
-
-## Bluetooth
-bluez
-bluez-obex
-bluez-utils
-bluez-libs
-bluez-hid2hci
+awesome-terminal-fonts
 
 ## File Tools
 exfatprogs
@@ -74,26 +67,46 @@ nemo
 nemo-fileroller
 cinnamon-translations
 
+## Terminal
+kitty
+fastfetch
+python-terminaltexteffects
+
 ## Themes
 qt6ct
 kvantum
 gnome-themes-extra
 bibata-cursor-theme-bin
 
-## Firewall
-ufw
-ufw-extras
+## Clipboard
+wl-clipboard
+cliphist
+wl-clip-persist
 
 ## IME
 fcitx5-im
 fcitx5-hazkey-bin
 hazkey-zenzai-model
 
-# LLM Inference Engine
+## LLM Inference Engine
 llama-cpp
 ggml-cuda
 ggml-hip
 ggml-vulkan
+
+## Desktop Tools
+btop
+sunshine
+jq
+playerctl
+libnotify
+inotify-tools
+keyd
+awww
+gnome-keyring
+greetd
+greetd-tuigreet
+gpu-screen-recorder-ui
 
 
 # Extras
@@ -146,4 +159,6 @@ git-credential-oauth
 nodejs
 npm
 go
-[bridge], curl -L "https://raw.githubusercontent.com/kagamiomochi/Bridge/main/linux/bridge_daemon.py" -o "$DOTFILES_DIR/bridge_daemon.py" && grep -Fq 'bridge_daemon.py' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua" || sed -i '/^end)$/i\    hl.exec_cmd("python $DOTFILES_DIR/bridge_daemon.py")' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua" && sudo pacman -S --needed --noconfirm python-websockets python-zeroconf && python $DOTFILES_DIR/bridge_daemon.py
+python-websockets
+python-zeroconf
+[bridge], curl -L "https://raw.githubusercontent.com/kagamiomochi/Bridge/main/linux/bridge_daemon.py" -o "$DOTFILES_DIR/bridge_daemon.py" && grep -Fq 'bridge_daemon.py' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua" || sed -i '/^end)$/i\    hl.exec_cmd("python $DOTFILES_DIR/bridge_daemon.py")' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua"
