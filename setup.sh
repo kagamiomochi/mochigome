@@ -104,9 +104,10 @@ fi
 # ============================================================
 
 # Parsed entries.  PK_KIND is one of:
-#   cat : a category heading ("#", "##", ...)
-#   pkg : a normal package installed with paru
-#   cmd : "[display name], command" run with bash after the packages before it
+#   cat  : a category heading ("#", "##", ...)
+#   pkg  : a normal package installed with paru
+#   cmd  : "[display name], command" run with bash after the packages before it
+#   post : "*[display name], command" run with bash after ALL packages are installed
 declare -a PK_KIND=()
 declare -a PK_DEPTH=()
 declare -a PK_NAME=()
@@ -151,13 +152,18 @@ parse_packages() {
             PK_CMD+=("")
             PK_SEL+=(0)
             current_depth=$depth
-        elif [[ "$line" =~ ^\[([^]]+)\][[:space:]]*,[[:space:]]*(.*)$ ]]; then
-            name="${BASH_REMATCH[1]}"
-            cmd="${BASH_REMATCH[2]}"
+        elif [[ "$line" =~ ^(\*?)\[([^]]+)\][[:space:]]*,[[:space:]]*(.*)$ ]]; then
+            name="${BASH_REMATCH[2]}"
+            cmd="${BASH_REMATCH[3]}"
             name="${name#"${name%%[![:space:]]*}"}"
             name="${name%"${name##*[![:space:]]}"}"
 
-            PK_KIND+=("cmd")
+            # Entries marked with '*' (e.g. "*[name]") run after all packages.
+            if [ -n "${BASH_REMATCH[1]}" ]; then
+                PK_KIND+=("post")
+            else
+                PK_KIND+=("cmd")
+            fi
             PK_DEPTH+=($((current_depth + 1)))
             PK_NAME+=("$name")
             PK_CMD+=("$cmd")
@@ -625,7 +631,8 @@ step_install_paru() {
 
 step_install_packages() {
     local -a pending=()
-    local i
+    local -a deferred=()
+    local i cmd
 
     for i in "${!PK_KIND[@]}"; do
         [ "${PK_KIND[$i]}" = "cat" ] && continue
@@ -644,11 +651,22 @@ step_install_packages() {
                 echo "Running: ${PK_CMD[$i]}"
                 bash -c "${PK_CMD[$i]}"
                 ;;
+            post)
+                # Run after every package has been installed.
+                deferred+=("${PK_CMD[$i]}")
+                ;;
         esac
     done
 
     if [ "${#pending[@]}" -gt 0 ]; then
         paru -S --needed --noconfirm "${pending[@]}"
+    fi
+
+    if [ "${#deferred[@]}" -gt 0 ]; then
+        for cmd in "${deferred[@]}"; do
+            echo "Running: $cmd"
+            bash -c "$cmd"
+        done
     fi
 }
 

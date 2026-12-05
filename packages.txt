@@ -125,7 +125,7 @@ bedrock-on-linux-bin
 ## Spotify
 spotify-launcher
 spicetify-cli
-[spicetify-marketplace], bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
+*[spicetify-marketplace], bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
 
 ## Uncategorized
 zen-browser-bin
