@@ -138,7 +138,7 @@ bedrock-on-linux-bin
 ## Spotify
 spotify-launcher
 spicetify-cli
-*[spicetify-marketplace], bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
+*[spicetify-marketplace], spicetify backup apply && bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
 
 ## Uncategorized
 zen-browser-bin
@@ -161,4 +161,4 @@ npm
 go
 python-websockets
 python-zeroconf
-[bridge], curl -L "https://raw.githubusercontent.com/kagamiomochi/Bridge/main/linux/bridge_daemon.py" -o "$DOTFILES_DIR/bridge_daemon.py" && grep -Fq 'bridge_daemon.py' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua" || sed -i '/^end)$/i\    hl.exec_cmd("python $DOTFILES_DIR/bridge_daemon.py")' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua"
+#[bridge], curl -L "https://raw.githubusercontent.com/kagamiomochi/Bridge/main/linux/bridge_daemon.py" -o "$DOTFILES_DIR/bridge_daemon.py" && grep -Fq 'bridge_daemon.py' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua" || sed -i '/^end)$/i\    hl.exec_cmd("python $DOTFILES_DIR/bridge_daemon.py")' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua"
