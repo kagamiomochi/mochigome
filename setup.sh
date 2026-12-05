@@ -169,6 +169,11 @@ parse_packages() {
             PK_CMD+=("$cmd")
             PK_SEL+=(1)
         else
+            # Drop trailing notes such as "#AUR".
+            if [[ "$line" =~ ^(.*[^[:space:]])[[:space:]]+#.*$ ]]; then
+                line="${BASH_REMATCH[1]}"
+            fi
+
             PK_KIND+=("pkg")
             PK_DEPTH+=($((current_depth + 1)))
             PK_NAME+=("$line")

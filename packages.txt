@@ -70,13 +70,13 @@ cinnamon-translations
 ## Terminal
 kitty
 fastfetch
-python-terminaltexteffects
+python-terminaltexteffects #AUR
 
 ## Themes
 qt6ct
 kvantum
 gnome-themes-extra
-bibata-cursor-theme-bin
+bibata-cursor-theme-bin #AUR
 
 ## Clipboard
 wl-clipboard
@@ -85,8 +85,8 @@ wl-clip-persist
 
 ## IME
 fcitx5-im
-fcitx5-hazkey-bin
-hazkey-zenzai-model
+fcitx5-hazkey-bin #AUR
+hazkey-zenzai-model #AUR
 
 ## LLM Inference Engine
 llama-cpp
@@ -128,16 +128,16 @@ gamescope
 
 ## Discord
 discord
-vencord-installer
+vencord-installer #AUR
 
 ## Minecraft
-minecraft-launcher
+minecraft-launcher #AUR
 prismlauncher
-bedrock-on-linux-bin
+bedrock-on-linux-bin #AUR
 
 ## Spotify
 spotify-launcher
-spicetify-cli
+spicetify-cli #AUR
 *[spicetify-marketplace], spicetify backup apply && bash -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh)"
 
 ## Uncategorized
@@ -145,11 +145,11 @@ zen-browser-bin
 claude-desktop
 chatgpt-desktop-bin
 opencode
-opencode-desktop-bin
+opencode-desktop-bin #AUR
 code
-unityhub
+unityhub #AUR
 blender
-solidcraft-bin
+solidcraft-bin #AUR
 jellyfin-server
 jellyfin-web
 nano
