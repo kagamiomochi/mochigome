@@ -6,7 +6,7 @@ home/.config/Vencord/dist/
 home/.config/opencode/service.json
 home/.config/qt6ct/qt6ct.conf
 home/.config/qt6ct/style-colors.conf
-home/.config/xfce4/desktop/icons.screen0.yaml
+home/.config/systemd/user/synthesis-spicetify-wisp.service
 home/.config/sunshine/credentials/
 home/.config/sunshine/sunshine.conf
 home/.config/sunshine/sunshine.log*
