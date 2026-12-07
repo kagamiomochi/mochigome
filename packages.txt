@@ -63,6 +63,7 @@ zip
 zstd
 
 ## File Manager
+luciole
 nemo
 nemo-fileroller
 cinnamon-translations
@@ -161,4 +162,4 @@ npm
 go
 python-websockets
 python-zeroconf
-#[bridge], curl -L "https://raw.githubusercontent.com/kagamiomochi/Bridge/main/linux/bridge_daemon.py" -o "$DOTFILES_DIR/bridge_daemon.py" && grep -Fq 'bridge_daemon.py' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua" || sed -i '/^end)$/i\    hl.exec_cmd("python $DOTFILES_DIR/bridge_daemon.py")' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua"
+[bridge], curl -L "https://raw.githubusercontent.com/kagamiomochi/Bridge/main/linux/bridge_daemon.py" -o "$DOTFILES_DIR/bridge_daemon.py" && grep -Fq 'bridge_daemon.py' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua" || sed -i '/^end)$/i\    hl.exec_cmd("python $DOTFILES_DIR/bridge_daemon.py")' "$DOTFILES_DIR/home/.config/hypr/conf/autostart.lua"

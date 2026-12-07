@@ -1,7 +1,7 @@
 -- https://wiki.hypr.land/Configuring/Basics/Binds/
 local mainMod  = "SUPER"
 
-local fileManager = "nemo"
+local fileManager = "luciole"
 local browser = "zen-browser"
 local terminal = "kitty"
 local SystemMonitor = "btop"
