@@ -147,6 +147,7 @@ claude-desktop
 chatgpt-desktop-bin
 opencode
 opencode-desktop-bin #AUR
+hermes-agent-desktop
 code
 unityhub #AUR
 blender
