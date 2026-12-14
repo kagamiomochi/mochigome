@@ -21,13 +21,6 @@
             "context": 65536,
             "output": 32768
           }
-        },
-        "huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF:Q4_K": {
-          "name": "Qwen 3.6 35B A3B Abliterated",
-          "limit": {
-            "context": 65536,
-            "output": 32768
-          }
         }
       }
     }
