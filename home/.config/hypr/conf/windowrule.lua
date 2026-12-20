@@ -8,20 +8,6 @@ hl.window_rule({ match = { class = "fcitx5" }, no_initial_focus = true, no_focus
 hl.window_rule({ match = { title = "ピクチャーインピクチャー" }, float = true, keep_aspect_ratio = true, })
 hl.window_rule({ match = { pin = true }, border_color = "rgba(FFAA00aa) rgba(CC7700aa)", border_size = 5 })
 
-hl.window_rule({
-    -- Fix some dragging issues with XWayland
-    name  = "fix-xwayland-drags",
-    match = {
-        class      = "^$",
-        title      = "^$",
-        xwayland   = true,
-        float      = true,
-        fullscreen = false,
-        pin        = false,
-    },
-    no_focus = true,
-})
-
 hl.layer_rule({
     name  = "cursor-trail-on-top",
     match = { namespace = "cursor-trail" },
