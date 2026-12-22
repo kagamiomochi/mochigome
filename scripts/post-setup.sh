@@ -30,7 +30,17 @@ hyprpm update
 hyprpm_add "https://github.com/hyprwm/hyprland-plugins"
 hyprpm_add "https://github.com/virtcode/hypr-dynamic-cursors"
 
+# Run commands marked with "*" in packages.txt, deferred by setup.sh
+POST_COMMANDS_FILE="$HOME/.local/state/mochigome/post-commands.sh"
+if [ -f "$POST_COMMANDS_FILE" ]; then
+    while IFS= read -r cmd; do
+        [ -z "$cmd" ] && continue
+        echo "Running: $cmd"
+        bash -c "$cmd"
+    done < "$POST_COMMANDS_FILE"
+fi
 
+# Termination process
 sudo rm -f /etc/sudoers.d/post-setup-tmp
 mkdir -p "$HOME/.local/state/mochigome/"
 touch "$HOME/.local/state/mochigome/setup_done"

@@ -107,7 +107,8 @@ fi
 #   cat  : a category heading ("#", "##", ...)
 #   pkg  : a normal package installed with paru
 #   cmd  : "[display name], command" run with bash after the packages before it
-#   post : "*[display name], command" run with bash after ALL packages are installed
+#   post : "*[display name], command" deferred to post-setup.sh, which runs
+#          after the first login (before its termination process)
 declare -a PK_KIND=()
 declare -a PK_DEPTH=()
 declare -a PK_NAME=()
@@ -158,7 +159,7 @@ parse_packages() {
             name="${name#"${name%%[![:space:]]*}"}"
             name="${name%"${name##*[![:space:]]}"}"
 
-            # Entries marked with '*' (e.g. "*[name]") run after all packages.
+            # Entries marked with '*' (e.g. "*[name]") are deferred to post-setup.sh.
             if [ -n "${BASH_REMATCH[1]}" ]; then
                 PK_KIND+=("post")
             else
@@ -657,7 +658,7 @@ step_install_packages() {
                 bash -c "${PK_CMD[$i]}"
                 ;;
             post)
-                # Run after every package has been installed.
+                # Deferred to post-setup.sh (runs after the first login).
                 deferred+=("${PK_CMD[$i]}")
                 ;;
         esac
@@ -667,11 +668,17 @@ step_install_packages() {
         paru -S --needed --noconfirm "${pending[@]}"
     fi
 
+    # Commands marked with "*" are deferred to post-setup.sh, which runs
+    # after the first login (before its termination process).
+    local post_commands_file="$HOME/.local/state/mochigome/post-commands.sh"
     if [ "${#deferred[@]}" -gt 0 ]; then
+        mkdir -p "$(dirname "$post_commands_file")"
+        : > "$post_commands_file"
         for cmd in "${deferred[@]}"; do
-            echo "Running: $cmd"
-            bash -c "$cmd"
+            printf '%s\n' "$cmd" >> "$post_commands_file"
         done
+    else
+        rm -f "$post_commands_file"
     fi
 }
 
