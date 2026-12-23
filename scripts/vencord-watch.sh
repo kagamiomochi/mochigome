@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Wait until the user launches Discord for the first time
 # (~/.config/discord/ gets created), then install Vencord.
 # Exits immediately if Vencord was already installed by this script.

@@ -1,4 +1,10 @@
+#!/usr/bin/env bash
+
+set -e
+
 tmp=$(mktemp)
+
+spotify-launcher & sleep 1; pkill -x spotify
 
 curl -fsSL \
   https://raw.githubusercontent.com/spicetify/cli/main/install.sh \
