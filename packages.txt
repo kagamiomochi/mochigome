@@ -138,7 +138,8 @@ bedrock-on-linux-bin #AUR
 
 ## Spotify
 spotify-launcher
-*[spicetify], bash "$DOTFILES_DIR/scripts/spicetify-auto-installer.sh"
+spicetify-cli
+spicetify-marketplace-bin
 
 ## Uncategorized
 zen-browser-bin
