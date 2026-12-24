@@ -137,9 +137,10 @@ prismlauncher
 bedrock-on-linux-bin #AUR
 
 ## Spotify
+ffmpeg4.4
 spotify-launcher
 spicetify-cli
-spicetify-marketplace-bin
+*[spicetify-marketplace], curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh | sh
 
 ## Uncategorized
 zen-browser-bin
