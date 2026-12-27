@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Terminal intro: play the animation, but let any keypress skip it instantly.
 
-fastfetch --disable-linewrap | tte --reuse-canvas --no-eol --random-effect &
+fastfetch --disable-linewrap | tte --random-effect &
 anim_pid=$!
 
 sleep 0.15
