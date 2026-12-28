@@ -21,6 +21,7 @@ x-scheme-handler/discord-671636579701358592=lunarclient.desktop
 text/x-shellscript=com.microsoft.VSCode.desktop
 x-scheme-handler/opencode=ai.opencode.desktop.desktop
 text/x-go=code-oss.desktop
+image/png=org.gnome.Loupe.desktop
 
 [Added Associations]
 text/x-lua=code.desktop;
@@ -39,3 +40,4 @@ x-scheme-handler/chrome=zen.desktop;
 text/plain=code-oss.desktop;com.microsoft.VSCode.desktop;
 audio/x-mod=code-oss.desktop;
 text/x-go=code-oss.desktop;
+image/png=org.gnome.Loupe.desktop;

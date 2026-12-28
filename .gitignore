@@ -3,6 +3,7 @@ home/.config/hypr/private.lua
 home/.config/fcitx5/conf/cached_layouts
 home/.config/fcitx5/crash.log
 home/.config/Vencord/dist/
+home/.config/Vencord/ExtensionCache/
 home/.config/opencode/service.json
 home/.config/qt6ct/qt6ct.conf
 home/.config/qt6ct/style-colors.conf

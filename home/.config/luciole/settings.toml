@@ -1,0 +1,11 @@
+schema_version = 1
+
+[browser]
+background_opacity = 0.5
+chooser_show_hidden = true
+chooser_show_preview = true
+drop_action = "move"
+list_icon_size = 32
+show_hidden = true
+show_preview = false
+single_click_location_edit = true

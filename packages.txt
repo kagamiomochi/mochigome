@@ -162,5 +162,6 @@ git-credential-oauth
 nodejs
 npm
 go
+python-pillow
 python-websockets
 python-zeroconf
