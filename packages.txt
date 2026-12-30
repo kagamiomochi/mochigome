@@ -106,7 +106,7 @@ keyd
 awww
 gnome-keyring
 greetd
-greetd-tuigreet
+greetd-regreet
 gpu-screen-recorder-ui
 
 

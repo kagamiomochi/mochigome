@@ -722,6 +722,7 @@ step_system_symlinks() {
     sudo ln -sfn "$DOTFILES_DIR/system/etc/keyd/default.conf"                    /etc/keyd/default.conf
     sudo ln -sfn "$DOTFILES_DIR/system/etc/pam.d/greetd"                         /etc/pam.d/greetd
     sudo ln -sfn "$DOTFILES_DIR/system/etc/greetd/config.toml"                   /etc/greetd/config.toml
+    sudo ln -sfn "$DOTFILES_DIR/system/etc/greetd/hyprland.lua"                 /etc/greetd/hyprland.lua
     sudo cp "$DOTFILES_DIR/system/etc/systemd/system/automount-all.service"      /etc/systemd/system/
     
     sudo mkdir -p /usr/local/bin
