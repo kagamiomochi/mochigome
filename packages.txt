@@ -78,6 +78,8 @@ qt6ct
 kvantum
 gnome-themes-extra
 bibata-cursor-theme
+archlinux-wallpaper
+cachyos-wallpapers
 
 ## Clipboard
 wl-clipboard

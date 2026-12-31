@@ -1,24 +1,52 @@
 #!/bin/bash
 
-SCRIPT_DIR=$(cd $(dirname "$0"); pwd)
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 WALLPAPER_DIR="${SCRIPT_DIR}/../wallpapers"
-FALLBACK_DIR="/usr/share/wallpapers/cachyos-wallpapers"
+FALLBACK_DIRS=(
+    "/usr/share/wallpapers"
+    "/usr/share/backgrounds"
+)
 
 if ! pgrep -x "awww-daemon" > /dev/null; then
     awww-daemon &
     sleep 0.5
 fi
 
-mapfile -t PICS < <(find "$WALLPAPER_DIR" -type f \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" -o -name "*.gif" -o -name "*.pbm" -o -name "*.pgm" -o -name "*.ppm" -o -name "*.tga" -o -name "*.tif" -o -name "*.tiff" -o -name "*.webp" -o -name "*.bmp" -o -name "*.ff" \) 2>/dev/null)
+IMAGE_EXTENSIONS=(
+    -name "*.jpg" -o
+    -name "*.jpeg" -o
+    -name "*.png" -o
+    -name "*.gif" -o
+    -name "*.pbm" -o
+    -name "*.pgm" -o
+    -name "*.ppm" -o
+    -name "*.tga" -o
+    -name "*.tif" -o
+    -name "*.tiff" -o
+    -name "*.webp" -o
+    -name "*.bmp" -o
+    -name "*.ff"
+)
+
+mapfile -t PICS < <(
+    find "$WALLPAPER_DIR" -type f \( "${IMAGE_EXTENSIONS[@]}" \) 2>/dev/null
+)
 
 if [ ${#PICS[@]} -eq 0 ]; then
-    echo "No images found in $WALLPAPER_DIR, falling back to $FALLBACK_DIR"
-    mapfile -t PICS < <(find "$FALLBACK_DIR" -type f \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" -o -name "*.gif" -o -name "*.pbm" -o -name "*.pgm" -o -name "*.ppm" -o -name "*.tga" -o -name "*.tif" -o -name "*.tiff" -o -name "*.webp" -o -name "*.bmp" -o -name "*.ff" \) 2>/dev/null)
+    echo "No images found in $WALLPAPER_DIR, falling back..."
+
+    for DIR in "${FALLBACK_DIRS[@]}"; do
+        mapfile -t FOUND < <(
+            find "$DIR" -type f \( "${IMAGE_EXTENSIONS[@]}" \) 2>/dev/null
+        )
+
+        PICS+=("${FOUND[@]}")
+    done
 fi
 
 if [ ${#PICS[@]} -eq 0 ]; then
-    echo "No images found in $FALLBACK_DIR"
+    echo "No images found in any directory"
     exit 1
 fi
 
